@@ -1,0 +1,99 @@
+{
+  "title": "从一次竞态 Bug 中学习",
+  "topic": "异步搜索结果竞态 <script>alert('x')</script>",
+  "date": "2026-06-19",
+  "language": "zh-CN",
+  "estimated_minutes": 3,
+  "stage": "workbook",
+  "outcomes": [
+    "定位旧请求覆盖新请求的竞态条件",
+    "使用请求身份校验修复并补充回归测试"
+  ],
+  "events": [
+    {
+      "id": "debug-race",
+      "type": "debugging",
+      "title": "排查搜索结果偶尔回退",
+      "selected": true
+    },
+    {
+      "id": "verify-fix",
+      "type": "implementation",
+      "title": "添加乱序响应回归测试",
+      "selected": false
+    }
+  ],
+  "focus": {
+    "title": "如何用证据区分缓存错误与请求竞态",
+    "type": "debugging",
+    "known_facts": [
+      "用户快速连续输入时偶发出现旧结果",
+      "单次搜索始终正确",
+      "服务端日志显示每个请求都返回了正确结果"
+    ],
+    "rewind": {
+      "question": "此时下一步最有区分度的检查是什么？",
+      "prompts": [
+        "你准备观察或记录什么？",
+        "不同结果分别支持哪个假设？"
+      ]
+    },
+    "trace": [
+      {
+        "label": "evidence",
+        "step": "提出候选假设",
+        "detail": "会话中考虑了服务端缓存、客户端状态复用和请求返回乱序。",
+        "outcome": "需要观察请求发出顺序和状态提交顺序。"
+      },
+      {
+        "label": "evidence",
+        "step": "增加请求身份日志",
+        "detail": "日志显示第二个请求先完成，随后第一个请求覆盖了界面状态。",
+        "outcome": "排除服务端返回错误，支持客户端竞态。"
+      },
+      {
+        "label": "reconstruction",
+        "step": "更新判断",
+        "detail": "从行动推测，Agent 将乱序响应提升为首要假设。",
+        "outcome": "修复应约束哪些响应有权提交状态。"
+      },
+      {
+        "label": "recommendation",
+        "step": "更高效的专家路径",
+        "detail": "先为每次请求记录递增 ID，再比较发出、完成和提交顺序。",
+        "outcome": "一次实验即可区分缓存内容错误与提交时序错误。"
+      }
+    ],
+    "failed_attempts": [
+      {
+        "title": "重复清理缓存",
+        "lesson": "没有定义可证伪的缓存假设，因此两次清理没有增加信息。"
+      }
+    ],
+    "principles": [
+      {
+        "title": "完成顺序不等于发起顺序",
+        "explanation": "并发异步操作必须显式规定谁有权提交共享状态。"
+      }
+    ],
+    "transfer": {
+      "scenario": "用户快速切换个人资料页，较慢的旧请求覆盖了当前用户资料。",
+      "questions": [
+        "你会记录哪些标识来证明问题？",
+        "什么测试能够稳定复现乱序响应？"
+      ],
+      "reference_answer": "为导航目标和请求分配身份，控制两个响应的完成顺序，并断言只有当前身份可以提交状态。"
+    }
+  },
+  "checklist": [
+    "为并发操作建立可关联的身份",
+    "分别记录发起、完成和提交顺序",
+    "用受控延迟写出稳定回归测试",
+    "验证旧操作无法覆盖当前状态"
+  ],
+  "mastery": {
+    "status": "exposed",
+    "evidence": [],
+    "next_review": "完成迁移练习后安排"
+  }
+}

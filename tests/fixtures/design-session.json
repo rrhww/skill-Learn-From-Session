@@ -1,0 +1,93 @@
+{
+  "title": "从一次技术方案选择中学习",
+  "topic": "为离线学习报告选择交互架构",
+  "date": "2026-06-19",
+  "language": "zh-CN",
+  "estimated_minutes": 4,
+  "stage": "workbook",
+  "outcomes": [
+    "在纯静态 HTML 与本地服务之间选择 HTML-first 渐进揭示方案"
+  ],
+  "events": [
+    {
+      "id": "clarify-learning-goal",
+      "type": "requirements",
+      "title": "明确主动学习而非被动总结",
+      "selected": false
+    },
+    {
+      "id": "choose-html-flow",
+      "type": "design",
+      "title": "比较候选方案并确定交互边界",
+      "selected": true
+    }
+  ],
+  "focus": {
+    "title": "如何让约束成为方案选择依据",
+    "type": "design",
+    "known_facts": [
+      "产物必须是易阅读的 HTML",
+      "需要支持 Claude Code 与 Codex",
+      "第一版不引入浏览器与 Agent 的实时通信",
+      "直接展示完整答案会削弱主动回忆"
+    ],
+    "rewind": {
+      "question": "面对这些约束，你会如何比较候选方案？",
+      "prompts": [
+        "哪些决策标准最重要？",
+        "什么验证能排除不合适的方案？"
+      ]
+    },
+    "trace": [
+      {
+        "label": "evidence",
+        "step": "列出候选方案",
+        "detail": "会话比较了聊天后生成报告、会话结束自动生成，以及 HTML-first 工作簿。",
+        "outcome": "方案差异集中在触发可靠性、学习主动性和实现复杂度。"
+      },
+      {
+        "label": "evidence",
+        "step": "用跨平台约束筛选",
+        "detail": "Claude Code 与 Codex 没有统一的会话结束交互钩子。",
+        "outcome": "排除依赖单一生命周期事件的核心路径。"
+      },
+      {
+        "label": "reconstruction",
+        "step": "平衡阅读与主动回忆",
+        "detail": "从最终方案推测，设计优先保证立即可读，同时延迟揭示答案。",
+        "outcome": "HTML-first 工作簿同时满足低门槛和主动学习。"
+      },
+      {
+        "label": "recommendation",
+        "step": "补充验证路径",
+        "detail": "用完成率、作答率和迁移题表现比较静态报告与渐进揭示版本。",
+        "outcome": "让后续迭代由学习证据而非审美偏好驱动。"
+      }
+    ],
+    "failed_attempts": [],
+    "principles": [
+      {
+        "title": "先固定决策标准，再比较方案",
+        "explanation": "候选方案只有放入相同约束和验收指标下才具有可比性。"
+      }
+    ],
+    "transfer": {
+      "scenario": "团队要在聊天机器人内教学和独立课程页面之间选择新员工培训方式。",
+      "questions": [
+        "你会先收集哪些约束？",
+        "如何验证哪种方式真正提升独立完成率？"
+      ],
+      "reference_answer": "先确定使用场景、互动成本、可追踪证据和平台限制，再用同一任务比较两种方式的迁移表现。"
+    }
+  },
+  "checklist": [
+    "把目标转换为可比较的决策标准",
+    "区分核心路径与平台增强能力",
+    "用用户行为和迁移结果验证方案"
+  ],
+  "mastery": {
+    "status": "exposed",
+    "evidence": [],
+    "next_review": "完成迁移练习后安排"
+  }
+}
